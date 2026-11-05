@@ -6717,6 +6717,71 @@ function SpadasLensCameraCore({
         onNavigateFullHistory={() => router.push("/history")}
       />
 
+      {/* Direct In-App eBay Listing Studio Modal */}
+      {activeEbayItem && (
+        <EbayListingModal
+          isOpen={Boolean(activeEbayItem)}
+          onClose={() => {
+            setActiveEbayItem(null);
+            handleResumeScanning();
+          }}
+          sessionId={activeEbayItem.sessionId || activeEbayItem.id}
+          title={activeEbayItem.name || activeEbayItem.productName || activeEbayItem.title || "Scanned Item"}
+          brand={activeEbayItem.brand || "Unbranded"}
+          category={activeEbayItem.category}
+          price={activeEbayItem.price || activeEbayItem.estimatedValue || 25}
+          currency={selectedCurrency}
+          condition={activeEbayItem.condition || "Used - Good"}
+          description={activeEbayItem.description || ""}
+          imageUrls={activeEbayItem.imageUrls || (activeEbayItem.image ? [activeEbayItem.image] : [])}
+          activeScanImage={activeEbayItem.image || activeEbayItem.imageUrls?.[0]}
+        />
+      )}
+
+      {/* Deep Forensics Item Authenticity Verification Modal */}
+      {deepVerifyItem && (
+        <DeepVerifyModal
+          isOpen={Boolean(deepVerifyItem)}
+          onClose={handleCloseDeepVerify}
+          productName={(deepVerifyItem as any).name || (deepVerifyItem as any).productName || "Resale Item"}
+          brand={(deepVerifyItem as any).brand || "Brand"}
+          category={(deepVerifyItem as any).category || "Fashion / Collectibles"}
+          initialImage={(deepVerifyItem as any).image || frozenFrameUrl || undefined}
+        />
+      )}
+
+      {/* Guest Scan Limit Reached Modal */}
+      <GuestScanLimitModal
+        isOpen={isGuestLimitModalOpen}
+        onClose={() => setIsGuestLimitModalOpen(false)}
+        lastScannedItem={lastGuestScannedItem}
+        scannedCount={MAX_GUEST_SCANS - dailyFreeScansLeft}
+        isAuthenticated={!isGuestUser}
+        isPro={isPro}
+      />
+
+      {/* Subscription Trial & Pro Paywall Modal */}
+      <SubscriptionPaywallModal
+        isOpen={isPaywallOpen}
+        onClose={() => setIsPaywallOpen(false)}
+        onSuccess={() => {
+          setIsPaywallOpen(false);
+          setIsPro(true);
+          setIsLimitReached(false);
+          handleResumeScanning();
+        }}
+        currentScans={sessionScanCount}
+      />
+
+      {/* Win Celebration & 5-Star Review Prompt Modal */}
+      <InAppReviewModal
+        isOpen={isReviewModalOpen}
+        onClose={() => setIsReviewModalOpen(false)}
+        scanCount={capturedLog.length}
+        profitAmount={reviewWinMeta?.profit}
+        itemName={reviewWinMeta?.name}
+      />
+
     </div>
   );
 }
